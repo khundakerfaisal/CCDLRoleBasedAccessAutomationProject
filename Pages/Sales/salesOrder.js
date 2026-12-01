@@ -144,7 +144,8 @@ class salesOrderInputPage {
 
         await this.selectAutocomplete(//Cluster server
             this.customer,
-            "Akram & Sons"
+            // "Akram & Sons"
+            "Automatic Dealer-3"
             // "ACE Bicycles"
             // "Export Customer 1"
         );

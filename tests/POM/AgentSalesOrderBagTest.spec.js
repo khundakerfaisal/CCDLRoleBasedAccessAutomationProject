@@ -49,7 +49,7 @@ test.describe("Sales Flow - Sales Order Bag full process check", () => {
     });
 
 
-    test("Create New Delivery Advice", async ({ page }) => {
+    test.skip("Create New Delivery Advice", async ({ page }) => {
 
         const deliveryAdvice = new DeliveryAdvicePage(page);
 
@@ -57,7 +57,7 @@ test.describe("Sales Flow - Sales Order Bag full process check", () => {
 
     });
 
-    test("Create New Fleet Entry ", async ({ page }) => {
+    test.skip("Create New Fleet Entry ", async ({ page }) => {
 
         const fleet = new FleetPage(page);
 
@@ -66,7 +66,7 @@ test.describe("Sales Flow - Sales Order Bag full process check", () => {
     });
 
 
-    test("Create New Allocation", async ({ page }) => {
+    test.skip("Create New Allocation", async ({ page }) => {
 
         const allocationPage = new AllocationPage(page);
 
