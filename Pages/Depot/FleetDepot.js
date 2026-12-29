@@ -61,6 +61,8 @@ class FleetDepotPage {
         await this.fleetMainMenu.click();
 
         await this.fleetSubMenu.press("ArrowDown");
+
+
         await this.fleetSubMenu.press("Enter");
 
 
@@ -73,7 +75,7 @@ class FleetDepotPage {
 
         await this.modelName.click();
         await this.page.waitForTimeout(1500);
-        await this.modelName.fill("Audi/A1");
+        await this.modelName.press("ArrowDown");
         await this.page.waitForTimeout(1000);
         await this.modelName.press("Enter");
 
@@ -118,7 +120,9 @@ class FleetDepotPage {
 
         await this.selectAutocomplete(
             this.driverName,
-            "Md Mohabbat Ali"
+            // "Md Mohabbat Ali"
+            "Abdul Hakim"
+            // "Abdul Jalil"
         );
 
 
@@ -127,6 +131,7 @@ class FleetDepotPage {
         await this.selectAutocomplete(
             this.helperName,
             "Abdul khalek"
+            // "Abdullah Al Imran"
         );
 
 

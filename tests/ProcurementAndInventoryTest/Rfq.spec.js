@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test"
 import LoginPage from "../../Pages/LoginPage"
-import RFQPage from "../Pages/RFQPage"
+import RFQPage from "../../Pages/ProcurementAndInventory/RFQPage"
 
 test.describe("Create Rfq", () => {
     test.beforeEach(async ({ page }) => {
@@ -13,4 +13,4 @@ test.describe("Create Rfq", () => {
         await rfqPage.CCLRfq();
     })
 })
-// npx playwright test tests/Rfq.spec.js --debug
+// npx playwright test tests/ProcurementAndInventoryTest/Rfq.spec.js --debug

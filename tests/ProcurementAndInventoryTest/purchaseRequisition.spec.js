@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import LoginPage from '../../Pages/LoginPage';
-import PurchaseRequisition from '../Pages/PurchaseRequisition';
+import PurchaseRequisition from '../../Pages/ProcurementAndInventory/PurchaseRequisition';
 
 test.describe('Purchase Requisittion',() => {
  test.beforeEach(async({page})=>{
@@ -15,4 +15,4 @@ test.describe('Purchase Requisittion',() => {
     await purchaseRequisition.CCLPurchaseRequisition();
  })
 });
-// npx playwright test tests/purchaseRequisition.spec.js --debug
+// npx playwright test tests/ProcurementAndInventoryTest/purchaseRequisition.spec.js --debug

@@ -1,0 +1,37 @@
+{
+  "product": "10 Spider Rubber Coupling OD-255mm,ID-145mm,Spider Dia- 45mm,Thickness-45mm",
+  "productUrl": "http://192.168.3.187:7071/web#id=1635&cids=1&menu_id=313&action=449&model=product.template&view_type=form",
+  "onHandBefore": 16,
+  "prNumber": "CCDLPR/1226/001945",
+  "budgetName": "Civil Operations Budget",
+  "budgetUrl": "http://192.168.3.187:7071/web#id=82&cids=1&menu_id=350&action=489&model=ccl.budget.budget&view_type=form",
+  "usageBefore": 30591511.06,
+  "rfqNumber": "RFQ/2026/12/0000613",
+  "quotations": [
+    {
+      "vendor": "1 To 99+",
+      "price": 120
+    },
+    {
+      "vendor": "4U Buying House",
+      "price": 95
+    },
+    {
+      "vendor": "Aadil Trade International",
+      "price": 110
+    }
+  ],
+  "csNumber": "CS-2026/0517",
+  "winner": {
+    "vendor": "4U Buying House",
+    "price": 95
+  },
+  "poNumber": "LPO2026/000595",
+  "poUrl": "http://192.168.3.187:7071/web#id=2101&cids=1&menu_id=362&action=507&model=purchase.order&view_type=form",
+  "poAmount": 380,
+  "usageBeforePo": 30591511.06,
+  "usageAfterPo": 30591891.06,
+  "usageAfter": 30591891.06,
+  "mrrNumber": "CCDLMRR/1226/001317",
+  "onHandAfter": 20
+}

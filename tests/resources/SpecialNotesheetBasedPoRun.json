@@ -1,0 +1,30 @@
+{
+  "product": "10 Spider Rubber Coupling OD-255mm,ID-145mm,Spider Dia- 45mm,Thickness-45mm",
+  "productUrl": "http://192.168.3.187:7071/web#id=1635&cids=1&menu_id=313&action=449&model=product.template&view_type=form",
+  "onHandBefore": 40,
+  "prNumber": "CCDLPR/1226/001952",
+  "budgetName": "Civil Operations Budget",
+  "budgetUrl": "http://192.168.3.187:7071/web#id=82&cids=1&menu_id=350&action=489&model=ccl.budget.budget&view_type=form",
+  "usageBefore": 30594771.06,
+  "notesheet": {
+    "number": "SNS/2026/12/0000010",
+    "url": "http://192.168.3.187:7071/web#cids=1&menu_id=356&action=504&model=vendor.agreement&view_type=form&id=82",
+    "vendor": "Aadil Trade International",
+    "startDate": "29/12/2026",
+    "endDate": "28/12/2027"
+  },
+  "poNumber": "LPO2026/000602",
+  "poUrl": "http://192.168.3.187:7071/web#cids=1&menu_id=362&action=507&model=purchase.order&view_type=form&id=2108",
+  "poAmount": 480,
+  "usageBeforePo": 30594771.06,
+  "usageAfterPo": 30595251.06,
+  "usageAfter": 30595251.06,
+  "mrrNumber": "CCDLMRR/1226/001323",
+  "onHandAfter": 44,
+  "duplicate": {
+    "blocked": false,
+    "number": "SNS/2026/12/0000011",
+    "url": "http://192.168.3.187:7071/web#cids=1&menu_id=356&action=504&model=vendor.agreement&view_type=form&id=83",
+    "status": "Cancelled"
+  }
+}

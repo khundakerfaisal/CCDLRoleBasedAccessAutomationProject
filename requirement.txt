@@ -1,0 +1,257 @@
+RFQ AND CS BASED LOCAL PO - AUTOMATION REQUIREMENT
+Updated: 29 Dec 2026
+
+SERVER AND LOGIN (read from JSON, always the CCPLC Test server)
+  Login URL : CCPLCTestloginUrl   in tests/resources/LoginUrl.json
+  Username  : ccplcTestUsername   in tests/resources/User.json
+  Password  : ccplcTestPassword   in tests/resources/User.json
+
+INPUT DATA: tests/resources/RfqCsBasedPoData.json
+  product, qty, department, budget, vendors (name and price)
+  An empty text means the first option the ERP offers is used.
+  An empty department uses the same choice as the existing Purchase Requisition page
+  (the fifth in the list, Civil:Operations - CCDL). To use another one, type its full name.
+
+FLOW AND PASS CONDITIONS
+  Step 1  Check product in Inventory
+          Pass: product is found and its On Hand quantity is read.
+  Step 2  Create PR with available and active budget withing the fiscal year and product, submit, approve
+          Pass: PR has the checked product and a budget is available, status leaves draft,
+                no approval is pending. P-Usage is read before submitting.
+          The budget is checked in Budget > Budget Amount before the PR is made: status Open,
+          Active ticked, current fiscal year (July to June), and P-Balance not less than
+          quantity x the dearest quotation. If not, the step fails and no PR is made.
+  Step 3  Create RFQ from the PR, add one priced quotation per vendor
+          Pass: more than one quotation, each with a different vendor,
+                and each saved total is price x quantity.
+          The ERP allows one RFQ per PR. To repeat step 3, run step 2 again first.
+  Step 4  Compare on the CS, award the lowest price vendor, approve
+          Pass: winner has the lowest price and gets the full quantity,
+                no approval is pending.
+  Step 5  Create Local PO from the CS, submit, confirm
+          Pass: supplier is the winner, price is the lowest price,
+                quantity is the awarded quantity, PO is confirmed,check after Local po is created P-usage is consumed? and compare with P-Usage is read before submitting in PR and LOcal po
+  usage budget 
+          The ERP creates this PO itself when the CS is approved, so "New" is not used.
+          P-Usage is read three times: before the PR, before the PO is submitted, after the PO
+          is confirmed. The last value must be higher than both others by the PO amount.
+          On the Test server P-Usage is consumed when the PO is confirmed, not when it is created.
+  Step 6  Check P-Usage on the budget
+          Pass: P-Usage rises by PO quantity x unit price (VAT not included).
+  Step 7  Create MRR from the PO and receive the product
+          (Inventory > Operations > MRR, type Local: Send For Review, Reviewed, Validate.
+          The question about going on without QC is answered with Ok.)
+          Pass: MRR belongs to the PO, status is Approved (the ERP's word for done or received),
+                On Hand rises by the received quantity.Check Previous stock qty and new stock qty is updated then system show pass status.
+
+  The suite runs in this order. If one step fails, the later steps are skipped.
+
+FILES
+  Pages/ProcurementAndInventory/RFQAndCsFlowPages/
+    RfqCsBasePage.js               shared helpers
+    RfqCsInventoryProduct.js       step 1
+    RfqCsPurchaseRequisition.js    step 2
+    RfqCsRfqQuotation.js           step 3
+    RfqCsComparativeStatement.js   step 4
+    RfqCsLocalPO.js                step 5
+    RfqCsBudgetUsage.js            step 6
+    RfqCsMRR.js                    step 7
+  tests/ProcurementAndInventoryTest/RfqAndCsTestFlow/
+    rfqCsBasedPoSteps.js           steps and assertions
+    RfqCs1... to RfqCs7...spec.js  one test case per step
+  tests/POM/RfqCsbasedPo.spec.js   full suite
+  tests/resources/RfqCsBasedPoRun.json
+                                   created by each run: PR, RFQ, CS, PO, MRR numbers,
+                                   P-Usage and stock before and after
+  Checked figures are shown as PASS lines in the console and in the report.
+
+HOW TO RUN (from the project folder)
+  npm install
+  npx playwright install chromium
+  Full flow : npx playwright test tests/POM/RfqCsbasedPo.spec.js
+  One step  : npx playwright test tests/ProcurementAndInventoryTest/RfqAndCsTestFlow/RfqCs1InventoryProduct.spec.js
+              (a single step needs the steps before it to have run)
+  Report    : npx monocart show-report monocart-report/index.html
+  Every run creates real PR, RFQ, CS, PO and MRR records on the Test server.
+
+CONFIRMED ON THE TEST SERVER (29 Dec 2026)
+  - Inventory > Products > Products, and the "On Hand" button on the product
+  - Budget > Budget Amount, column "P-Usage"
+  - Purchase > Orders: Purchase Requisition, Request For Quotation,
+    Comparative Statement, Local Purchase
+  - Inventory > Operations > MRR
+
+
+================================================================================
+
+AGREEMENT BASED LOCAL PO - AUTOMATION REQUIREMENT
+Updated: 29 Dec 2026
+
+SERVER AND LOGIN (read from JSON, always the CCPLC Test server)
+  Login URL : CCPLCTestloginUrl   in tests/resources/LoginUrl.json
+  Username  : ccplcTestUsername   in tests/resources/User.json
+  Password  : ccplcTestPassword   in tests/resources/User.json
+
+INPUT DATA: tests/resources/RfqCsBasedPoData.json
+  product, qty, department, budget, vendors (name and price)
+  An empty text means the first option the ERP offers is used.
+  An empty department uses the same choice as the existing Purchase Requisition page
+  (the fifth in the list, Civil:Operations - CCDL). To use another one, type its full name.
+  The first vendor in the list is the agreement vendor, and its price is the PO unit price.
+  An empty vendor name uses the first vendor that has no agreement in the date range yet.
+  agreement: startDate and endDate as DD/MM/YYYY, and the attachment file in tests/resources.
+  Empty dates mean from today for one year.
+
+FLOW AND PASS CONDITIONS
+  Step 1  Check product in Inventory
+          Pass: product is found and its On Hand quantity is read.
+  Step 2  Create PR with available and active budget within the fiscal year and product, submit, approve
+          Pass: PR has the checked product and a budget is available, status leaves draft,
+                no approval is pending. P-Usage is read before submitting.
+          The budget is checked in Budget > Budget Amount before the PR is made: status Open,
+          Active ticked, current fiscal year (July to June), and P-Balance not less than
+          quantity x the dearest quotation. If not, the step fails and no PR is made.
+  Step 3  Create Agreement (Purchase > Orders > Agreement): input vendor name, start date, end date,
+          and upload the attachment Screenshot.png from the project folder, save, confirm
+          Pass: the vendor has no other agreement with the same or an overlapping date range.
+                This is checked in the agreement list before anything is created.
+                Check newly created Agreement with the same vendor and same date range system can validate 
+          Pass: the agreement is created: vendor, dates and attachment are saved,
+                Active is ticked and the status is Confirmed.
+  Step 4  Create Local PO from the Agreement (Purchase Base: Agreement): select agreement vendor, PR,
+          agreement ID, and input the line item unit price, then submit and confirm the Local PO
+          Pass: the agreement is valid: Confirmed, Active, today and the PO date are within its dates.
+          Pass: Local PO is created with the agreement, vendor, PR, product, quantity and price,
+                and its status is Purchase Order.
+          Pass: P-Usage is consumed by the Local PO.
+          P-Usage is read three times: before the PR, before the PO is submitted, after the PO
+          is confirmed. The last value must be higher than both others by the PO amount.
+          On the Test server P-Usage is consumed when the PO is confirmed, not when it is created.
+  Step 5  Check P-Usage on the budget
+          Pass: P-Usage rises by PO quantity x unit price (VAT not included).
+  Step 6  Create MRR from the PO and receive the product
+          (Inventory > Operations > MRR, type Local: Send For Review, Reviewed, Validate.
+          The question about going on without QC is answered with Ok.)
+          Pass: MRR belongs to the PO, status is Approved (the ERP's word for done or received),
+                On Hand rises by the received quantity. Previous and new stock quantity are compared.
+
+  The suite runs in this order. If one step fails, the later steps are skipped.
+  There is no step 4: the numbers are kept as given in the requirement.
+
+FILES
+  Pages/ProcurementAndInventory/AgreementBaseLocalPo/
+    AgreementInventoryProduct.js     step 1
+    AgreementPurchaseRequisition.js  step 2
+    AgreementVendorAgreement.js      step 3
+    AgreementLocalPO.js              step 5
+    AgreementBudgetUsage.js          step 6
+    AgreementMRR.js                  step 7
+    Steps 1, 2, 6 and 7 use the same ERP screens as the RFQ/CS flow, so these files
+    reuse the pages in RFQAndCsFlowPages. Keep that folder.
+  tests/ProcurementAndInventoryTest/AgreementBaseLocalPoTest/
+    agreementBasedPoSteps.js         steps and assertions
+    Agreement1... to Agreement7...spec.js   one test case per step
+  tests/POM/AgreementBasedLocalPo.spec.js   full suite
+  tests/resources/AgreementBasedPoRun.json
+                                     created by each run: PR, agreement, PO, MRR numbers,
+                                     P-Usage and stock before and after
+
+HOW TO RUN (from the project folder)
+  Full flow : npx playwright test tests/POM/AgreementBasedLocalPo.spec.js
+  One step  : npx playwright test tests/ProcurementAndInventoryTest/AgreementBaseLocalPoTest/Agreement1InventoryProduct.spec.js
+              (a single step needs the steps before it to have run)
+  Every run creates real PR, Agreement, PO and MRR records on the Test server.
+
+FOUND ON THE TEST SERVER (29 Dec 2026)
+  The ERP itself does not enforce the agreement dates:
+  - LPO2026/000596 is dated 28/12/2028, after its agreement AG2026/0000003 ends (28/12/2027).
+    The ERP saved, submitted and confirmed it without a message.
+  - AG2026/0000004 ended on 30/11/2026. The ERP confirmed it and still offers it on a new PO.
+  Step 5 therefore checks the dates in the test. It does not prove that the ERP blocks them.
+
+
+================================================================================
+
+SPECIAL NOTESHEET BASED LOCAL PO - AUTOMATION REQUIREMENT
+Updated: 29 Dec 2026
+
+SERVER AND LOGIN (read from JSON, always the CCPLC Test server)
+  Login URL : CCPLCTestloginUrl   in tests/resources/LoginUrl.json
+  Username  : ccplcTestUsername   in tests/resources/User.json
+  Password  : ccplcTestPassword   in tests/resources/User.json
+
+INPUT DATA: tests/resources/RfqCsBasedPoData.json
+  product, qty, department, budget, vendors (name and price), as in the flows above.
+  The first vendor in the list is the notesheet vendor, and its price is the PO unit price.
+  An empty vendor name uses the first vendor that has no Special Notesheet yet.
+  specialNotesheet: startDate and endDate as DD/MM/YYYY, subject, body, and the attachment
+  file in tests/resources. Empty dates mean from today for one year.
+
+FLOW AND PASS CONDITIONS
+  Step 1  Check product in Inventory
+          Pass: product is found and its On Hand quantity is read.
+  Step 2  Create PR with available and active budget within the fiscal year and product, submit, approve
+          Pass: PR has the checked product and a budget is available, status leaves draft,
+                no approval is pending. P-Usage is read before submitting.
+          The budget is checked in Budget > Budget Amount before the PR is made: status Open,
+          Active ticked, current fiscal year (July to June), and P-Balance not less than
+          quantity x the dearest quotation. If not, the step fails and no PR is made.
+  Step 3  Create Special Notesheet (Purchase > Orders > Special Note sheet): input vendor name,
+          start date, end date, subject, body, and upload the attachment Screenshot.png from the
+          project folder, save, confirm
+          Pass: the vendor has no other Special Notesheet with the same or an overlapping date range.
+                This is checked in the Special Notesheet list before anything is created.
+          Pass: the Special Notesheet is created: vendor, dates, subject, body and attachment are
+                saved, Active is ticked and the status is Approved.
+          The ERP has no Confirm button or Confirmed status here. Confirming means: Submit to
+          Layer-1, Submit to Layer-2, Submit to SCM-HOD, Approve (SCM-HOD), Approve (MD).
+          Pass: the ERP refuses a second Special Notesheet with the same vendor and date range.
+                This is a test of its own at the end of the suite, so that its failure does not
+                skip steps 4 to 6. If the ERP accepts the second one, the test cancels it and fails.
+  Step 4  Create Local PO from the Special Notesheet (Purchase Base: Special Notesheet): select vendor,
+          PR, Special Notesheet ID, and input the line item unit price, then submit and confirm the Local PO
+          Pass: the Special Notesheet is valid: Approved, Active, today and the PO date are within its dates.
+          Pass: Local PO is created with the Special Notesheet, vendor, PR, product, quantity and price,
+                and its status is Purchase Order.
+          Pass: P-Usage is consumed by the Local PO.
+          P-Usage is read three times: before the PR, before the PO is submitted, after the PO
+          is confirmed. The last value must be higher than both others by the PO amount.
+          On the Test server P-Usage is consumed when the PO is confirmed, not when it is created.
+  Step 5  Check P-Usage on the budget
+          Pass: P-Usage rises by PO quantity x unit price (VAT not included).
+  Step 6  Create MRR from the PO and receive the product
+          (Inventory > Operations > MRR, type Local: Send For Review, Reviewed, Validate.
+          The question about going on without QC is answered with Ok.)
+          Pass: MRR belongs to the PO, status is Approved (the ERP's word for done or received),
+                On Hand rises by the received quantity. Previous and new stock quantity are compared.
+
+  The suite runs in this order. If one step fails, the later steps are skipped.
+
+FILES
+  Pages/ProcurementAndInventory/specialNoteSheetBaseLocalPo/
+    SpecialNotesheetInventoryProduct.js     step 1
+    SpecialNotesheetPurchaseRequisition.js  step 2
+    SpecialNotesheet.js                     step 3
+    SpecialNotesheetLocalPO.js              step 4
+    SpecialNotesheetBudgetUsage.js          step 5
+    SpecialNotesheetMRR.js                  step 6
+    These files reuse the pages in RFQAndCsFlowPages and AgreementBaseLocalPo. Keep those folders.
+  tests/ProcurementAndInventoryTest/specialNoteSheetBaseLocalPoTest/
+    specialNotesheetBasedPoSteps.js         steps and assertions
+    SpecialNotesheet1... to SpecialNotesheet6...spec.js   one test case per step,
+                                            and SpecialNotesheet3DuplicateCheck.spec.js
+  tests/POM/specialNoteSheetBasedLocalPo.spec.js   full suite
+  tests/resources/SpecialNotesheetBasedPoRun.json
+                                            created by each run: PR, Special Notesheet, PO, MRR
+                                            numbers, P-Usage and stock before and after
+
+HOW TO RUN (from the project folder)
+  Full flow : npx playwright test tests/POM/specialNoteSheetBasedLocalPo.spec.js
+  One step  : npx playwright test tests/ProcurementAndInventoryTest/specialNoteSheetBaseLocalPoTest/SpecialNotesheet1InventoryProduct.spec.js
+              (a single step needs the steps before it to have run)
+  Every run creates real PR, Special Notesheet, PO and MRR records on the Test server.
+
+FOUND ON THE TEST SERVER (29 Dec 2026)
+  The ERP does not refuse a duplicate Special Notesheet: SNS/2026/12/0000007 has the same vendor
+  and dates as SNS/2026/12/0000005, and the ERP let it through every approval to Approved.
+  It was closed afterwards. The duplicate check of step 3 fails until the ERP is changed.

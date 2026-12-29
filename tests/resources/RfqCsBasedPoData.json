@@ -1,0 +1,18 @@
+{
+  "_comment": "Input for the RFQ/CS based PO flow. An empty text means: use the first option the ERP offers.",
+  "product": "",
+  "qty": 4,
+  "department": "",
+  "budget": "",
+  "vendors": [
+    { "name": "", "price": 120 },
+    { "name": "", "price": 95 },
+    { "name": "", "price": 110 }
+  ],
+  "agreement": { "startDate": "", "endDate": "", "attachment": "Screenshot.png" },
+  "specialNotesheet": {
+    "startDate": "", "endDate": "", "attachment": "Screenshot.png",
+    "subject": "Special Notesheet for local purchase",
+    "body": "Approval is requested to buy the listed product from this vendor within the given dates."
+  }
+}

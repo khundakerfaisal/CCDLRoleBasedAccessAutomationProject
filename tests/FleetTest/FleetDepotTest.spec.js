@@ -15,7 +15,7 @@ test.describe("User Login With Valid creds", () => {
     test.beforeEach(async ({ page }) => {
         const loginPage = new LoginPage(page);
         await loginPage.goto();
-        await loginPage.CCLLogin(user.pilotUsername, user.pilotPassword);         // Use this line for pilot server login
+        await loginPage.CCLLogin(user.ccplcTestUsername, user.ccplcTestPassword);      // Use this line for pilot server login
         // await loginPage.CCLLogin(user.testUsername, user.testPassword);             // Use this line for test server login
     });
 

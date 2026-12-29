@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test"
 import LoginPage from "../../Pages/LoginPage"
-import PurchaseRequisition from "../../Pages/PurchaseRequisition"
-import RFQPage from "../../Pages/RFQPage"
-import CSPage from "../../Pages/CSPage"
+import PurchaseRequisition from "../../Pages/ProcurementAndInventory/PurchaseRequisition"
+import RFQPage from "../../Pages/ProcurementAndInventory/RFQPage"
+import CSPage from "../../Pages/ProcurementAndInventory/CSPage"
 
 test.describe("Local PO Flow", () => {
     test.beforeEach(async ({ page }) => {

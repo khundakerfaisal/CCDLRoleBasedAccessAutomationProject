@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test"
 import LoginPage from "../../Pages/LoginPage"
-import CSPage from "../Pages/CSPage"
+import CSPage from "../../Pages/ProcurementAndInventory/CSPage"
 
 test.describe("Create CS", () => {
     test.beforeEach(async ({ page }) => {
@@ -14,4 +14,4 @@ test.describe("Create CS", () => {
     })
 })
 
-//npx playwright test tests/CS.spec.js
+//npx playwright test tests/ProcurementAndInventoryTest/CS.spec.js
