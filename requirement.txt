@@ -255,3 +255,107 @@ FOUND ON THE TEST SERVER (29 Dec 2026)
   The ERP does not refuse a duplicate Special Notesheet: SNS/2026/12/0000007 has the same vendor
   and dates as SNS/2026/12/0000005, and the ERP let it through every approval to Approved.
   It was closed afterwards. The duplicate check of step 3 fails until the ERP is changed.
+
+================================================================================
+
+NOTESHEET BASED LOCAL PO WITH PR AND WITH RFQ - TWO AUTOMATION REQUIREMENTS
+Updated: 30 Dec 2026
+
+SERVER AND LOGIN (read from JSON, always the CCPLC Test server)
+  Login URL : CCPLCTestloginUrl   in tests/resources/LoginUrl.json
+  Username  : ccplcTestUsername   in tests/resources/User.json
+  Password  : ccplcTestPassword   in tests/resources/User.json
+
+INPUT DATA: tests/resources/RfqCsBasedPoData.json
+  product, qty, department, budget, vendors (name and price), as in the flows above.
+  The first vendor in the list is the notesheet vendor, and its price is the PO unit price.
+  An empty vendor name uses the first vendor the ERP offers.
+  specialNotesheet: subject, body, the attachment file in tests/resources, and startDate as
+  DD/MM/YYYY for the Notesheet Date. An empty date means today. endDate is not used here,
+  because this form has only one Date.
+
+TWO SUITES
+  With PR  : steps 1, 2, 3, 5, 6, 7
+  With RFQ : steps 1, 2, 4, 5, 6, 7
+
+FLOW AND PASS CONDITIONS
+  Step 1  Check product in Inventory
+          Pass: product is found and its On Hand quantity is read.
+  Step 2  Create PR with available and active budget within the fiscal year and product, submit, approve
+          Pass: PR has the checked product and a budget is available, status leaves draft,
+                no approval is pending. P-Usage is read before submitting.
+          The budget is checked in Budget > Budget Amount before the PR is made: status Open,
+          Active ticked, current fiscal year (July to June), and P-Balance not less than
+          quantity x the dearest quotation. If not, the step fails and no PR is made.
+  Step 3  Create PR based Notesheet (Purchase > Orders > Note sheet): input PR, vendor name,
+          subject, body, and upload the attachment Screenshot.png from the project folder,
+          input the line item unit price, save, confirm and pass all approval
+          Pass: the Notesheet is created: PR, vendor, date, subject, body, attachment, product,
+                quantity and price are saved, it is active and the status is Approved.
+          Confirming means: Submit to Layer-1, Submit to Layer-2, Submit to SCM-HOD,
+          Approve (SCM-HOD), Approve (MD).
+          This form has no Active box. Active means here: Approved, with no Close Date.
+  Step 4  Create RFQ based Notesheet (Purchase > Orders > Note sheet): input RFQ, quotation,
+          subject, body, and upload the attachment Screenshot.png from the project folder,
+          save, confirm and pass all approval
+          Before this step the suite creates the RFQ from the PR, with only one quotation.
+          Pass: the Notesheet is created: RFQ, quotation, vendor, date, subject, body, attachment,
+                product, quantity and price are saved, it is active and the status is Approved.
+          Pass: if the RFQ has multiple quotations, the system shows a validation message.
+                This is a test of its own at the end of the suite, so that its failure does not
+                skip steps 5 to 7. It saves no Notesheet, and uses the same RFQ again in every run.
+  Step 5  Create Local PO from the Notesheet (Purchase Base: Notesheet): select Notesheet,
+          then submit and confirm the Local PO
+          The ERP copies the unit price from the Notesheet and locks it on the PO, so the price
+          is input in step 3 or on the quotation, and checked here.
+          Pass: the Notesheet is valid: Approved, active, and its date is not after today or the PO date.
+          Pass: Local PO is created with the Notesheet, vendor, PR, product, quantity and price,
+                and its status is Purchase Order.
+          Pass: P-Usage is consumed by the Local PO.
+          P-Usage is read three times: before the PR, before the PO is submitted, after the PO
+          is confirmed. The last value must be higher than both others by the PO amount.
+          On the Test server P-Usage is consumed when the PO is confirmed, not when it is created.
+  Step 6  Check P-Usage on the budget
+          Pass: P-Usage rises by PO quantity x unit price (VAT not included).
+  Step 7  Create MRR from the PO and receive the product
+          (Inventory > Operations > MRR, type Local: Send For Review, Reviewed, Validate.
+          The question about going on without QC is answered with Ok.)
+          Pass: MRR belongs to the PO, status is Approved (the ERP's word for done or received),
+                On Hand rises by the received quantity. Previous and new stock quantity are compared.
+
+  Each suite runs in this order. If one step fails, the later steps are skipped.
+
+FILES
+  Pages/ProcurementAndInventory/NoteSheetBaseLocalPo/
+    NotesheetInventoryProduct.js     step 1
+    NotesheetPurchaseRequisition.js  step 2
+    Notesheet.js                     steps 3 and 4
+    NotesheetRfqQuotation.js         RFQ with one quotation, before step 4
+    NotesheetLocalPO.js              step 5
+    NotesheetBudgetUsage.js          step 6
+    NotesheetMRR.js                  step 7
+    These files reuse the pages in RFQAndCsFlowPages, specialNoteSheetBaseLocalPo and
+    AgreementBaseLocalPo. Keep those folders.
+  tests/ProcurementAndInventoryTest/NoteSheetBaseLocalPoTest/
+    noteSheetBasedPoSteps.js         steps and assertions of both suites
+    NotesheetPR1... to NotesheetPR7...spec.js     one test case per step, with PR
+    NotesheetRFQ1... to NotesheetRFQ7...spec.js   one test case per step, with RFQ
+  tests/POM/NoteSheetBasedLocalPoWithPR.spec.js    full suite with PR
+  tests/POM/NoteSheetBasedLocalPoWithRFQ.spec.js   full suite with RFQ
+  tests/resources/NoteSheetBasedPoWithPRRun.json and NoteSheetBasedPoWithRFQRun.json
+                                     created by each run: PR, RFQ, Notesheet, PO, MRR numbers,
+                                     P-Usage and stock before and after
+  tests/resources/NoteSheetMultipleQuotationRfq.json
+                                     the RFQ with multiple quotations for the validation check.
+                                     If the ERP no longer offers it, the test makes a new one.
+
+HOW TO RUN (from the project folder)
+  With PR   : npx playwright test tests/POM/NoteSheetBasedLocalPoWithPR.spec.js
+  With RFQ  : npx playwright test tests/POM/NoteSheetBasedLocalPoWithRFQ.spec.js
+  One step  : npx playwright test tests/ProcurementAndInventoryTest/NoteSheetBaseLocalPoTest/NotesheetPR1InventoryProduct.spec.js
+              (a single step needs the steps before it to have run)
+  Every run creates real PR, RFQ, Notesheet, PO and MRR records on the Test server.
+
+FOUND ON THE TEST SERVER (30 Dec 2026)
+  An RFQ with multiple quotations is refused as soon as it is chosen on the Notesheet:
+  "This RFQ is not allowed for Note sheet cause it has multiple quotation"
