@@ -1,28 +1,28 @@
 {
   "product": "10 Spider Rubber Coupling OD-255mm,ID-145mm,Spider Dia- 45mm,Thickness-45mm",
   "productUrl": "http://192.168.3.187:7071/web#id=1635&cids=1&menu_id=313&action=449&model=product.template&view_type=form",
-  "onHandBefore": 48,
-  "prNumber": "CCDLPR/1226/001957",
+  "onHandBefore": 60,
+  "prNumber": "CCDLPR/1226/001961",
   "budgetName": "Civil Operations Budget",
   "budgetUrl": "http://192.168.3.187:7071/web#id=82&cids=1&menu_id=350&action=489&model=ccl.budget.budget&view_type=form",
-  "usageBefore": 30595731.06,
-  "rfqNumber": "RFQ/2026/12/0000616",
+  "usageBefore": 30597171.06,
+  "rfqNumber": "RFQ/2026/12/0000618",
   "quotation": {
     "vendor": "1 To 99+",
     "price": 120,
-    "number": "Q/2026/12/0001095"
+    "number": "Q/2026/12/0001099"
   },
   "notesheet": {
-    "number": "NS2026/0000582",
-    "url": "http://192.168.3.187:7071/web#cids=1&menu_id=355&action=503&model=notesheet.configuration&view_type=form&id=582",
+    "number": "NS2026/0000585",
+    "url": "http://192.168.3.187:7071/web#cids=1&menu_id=355&action=503&model=notesheet.configuration&view_type=form&id=585",
     "vendor": "1 To 99+"
   },
-  "poNumber": "LPO2026/000605",
-  "poUrl": "http://192.168.3.187:7071/web#cids=1&menu_id=362&action=507&model=purchase.order&view_type=form&id=2118",
+  "poNumber": "LPO2026/000609",
+  "poUrl": "http://192.168.3.187:7071/web#cids=1&menu_id=362&action=507&model=purchase.order&view_type=form&id=2126",
   "poAmount": 480,
-  "usageBeforePo": 30595731.06,
-  "usageAfterPo": 30596211.06,
-  "usageAfter": 30596211.06,
-  "mrrNumber": "CCDLMRR/1226/001325",
-  "onHandAfter": 52
+  "usageBeforePo": 30597171.06,
+  "usageAfterPo": 30597651.06,
+  "usageAfter": 30597651.06,
+  "mrrNumber": "CCDLMRR/1226/001328",
+  "onHandAfter": 64
 }
